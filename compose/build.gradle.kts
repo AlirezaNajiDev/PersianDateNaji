@@ -52,12 +52,6 @@ afterEvaluate {
             create<MavenPublication>("release") {
                 artifactId = "persiandate-compose"
                 from(components["release"])
-
-                pom {
-                    name.set("PersianDateNaji Compose")
-                    description.set("Persian calendar components for Jetpack Compose")
-                    url.set("https://github.com/AlirezaNajiDev/PersianDateNaji")
-                }
             }
         }
     }

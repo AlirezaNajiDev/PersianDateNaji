@@ -2,15 +2,7 @@ package com.naji.persiandate.core
 
 import java.util.TimeZone
 
-/**
- * An immutable date in the Jalali (Persian / Solar Hijri) calendar.
- *
- * ```
- * val d = JalaliDate(1403, 5, 9)
- * d.format("EEEE d MMMM yyyy", persianDigits = true)   // پنجشنبه ۹ مرداد ۱۴۰۳
- * d.toGregorian()                                       // 2024-07-30
- * ```
- */
+
 data class JalaliDate(val year: Int, val month: Int, val day: Int) : Comparable<JalaliDate> {
 
     init {
@@ -25,10 +17,8 @@ data class JalaliDate(val year: Int, val month: Int, val day: Int) : Comparable<
 
     val isLeapYear: Boolean get() = JalaliCalendar.isLeapYear(year)
 
-    /** Number of days in this date's month. */
     val lengthOfMonth: Int get() = JalaliCalendar.monthLength(year, month)
 
-    /** 1-based day of the year. */
     val dayOfYear: Int
         get() = if (month <= 6) (month - 1) * 31 + day else 186 + (month - 7) * 30 + day
 
@@ -38,7 +28,6 @@ data class JalaliDate(val year: Int, val month: Int, val day: Int) : Comparable<
 
     fun toJdn(): Int = JalaliCalendar.jalaliToJdn(year, month, day)
 
-    /** Days since 1970-01-01 (negative before). */
     fun toEpochDay(): Int = toJdn() - JalaliCalendar.EPOCH_JDN
 
     fun toGregorian(): GregorianDate = JalaliCalendar.jdnToGregorian(toJdn())
@@ -46,7 +35,6 @@ data class JalaliDate(val year: Int, val month: Int, val day: Int) : Comparable<
     fun plusDays(days: Int): JalaliDate = ofJdn(toJdn() + days)
     fun minusDays(days: Int): JalaliDate = plusDays(-days)
 
-    /** Adds months, clamping the day to the target month's length. */
     fun plusMonths(months: Int): JalaliDate {
         val total = year * 12 + (month - 1) + months
         val ny = Math.floorDiv(total, 12)
@@ -56,7 +44,6 @@ data class JalaliDate(val year: Int, val month: Int, val day: Int) : Comparable<
 
     fun minusMonths(months: Int): JalaliDate = plusMonths(-months)
 
-    /** Adds years, clamping 30 Esfand of a leap year to 29 Esfand. */
     fun plusYears(years: Int): JalaliDate {
         val ny = year + years
         return JalaliDate(ny, month, minOf(day, JalaliCalendar.monthLength(ny, month)))
@@ -69,17 +56,14 @@ data class JalaliDate(val year: Int, val month: Int, val day: Int) : Comparable<
     fun startOfMonth(): JalaliDate = copy(day = 1)
     fun endOfMonth(): JalaliDate = copy(day = lengthOfMonth)
 
-    /** Signed number of days from this date to [other]. */
     fun daysUntil(other: JalaliDate): Int = other.toJdn() - toJdn()
 
     override fun compareTo(other: JalaliDate): Int =
         compareValuesBy(this, other, JalaliDate::year, JalaliDate::month, JalaliDate::day)
 
-    /** Formats using [JalaliFormatter]. Default pattern is `yyyy/MM/dd`. */
     fun format(pattern: String = "yyyy/MM/dd", persianDigits: Boolean = false): String =
         JalaliFormatter.format(this, pattern, persianDigits)
 
-    /** ASCII `yyyy/MM/dd`, stable and parseable by [parse]. */
     override fun toString(): String = format()
 
     companion object {
@@ -95,14 +79,12 @@ data class JalaliDate(val year: Int, val month: Int, val day: Int) : Comparable<
 
         fun fromGregorian(date: GregorianDate): JalaliDate = fromGregorian(date.year, date.month, date.day)
 
-        /** Today's date in [timeZone] (system default by default). */
         fun today(timeZone: TimeZone = TimeZone.getDefault()): JalaliDate {
             val now = System.currentTimeMillis()
             val local = now + timeZone.getOffset(now)
             return fromEpochDay(Math.floorDiv(local, 86_400_000L).toInt())
         }
 
-        /** Parses `yyyy/MM/dd` (also `-`, `.` separators and Persian digits). Throws on bad input. */
         fun parse(text: String): JalaliDate =
             parseOrNull(text) ?: throw IllegalArgumentException("Cannot parse Jalali date: \"$text\"")
 

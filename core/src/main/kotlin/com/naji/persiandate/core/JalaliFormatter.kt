@@ -1,22 +1,6 @@
 package com.naji.persiandate.core
 
-/**
- * Pattern based formatting.
- *
- * | Token  | Meaning                    | Example     |
- * |--------|----------------------------|-------------|
- * | `yyyy` | year                       | 1403        |
- * | `yy`   | two-digit year             | 03          |
- * | `MMMM` | month name                 | مرداد       |
- * | `MM`   | month, zero padded         | 05          |
- * | `M`    | month                      | 5           |
- * | `dd`   | day, zero padded           | 09          |
- * | `d`    | day                        | 9           |
- * | `EEEE` | weekday name               | پنجشنبه     |
- * | `E`    | weekday initial            | پ           |
- *
- * Text inside single quotes is copied as-is; `''` produces a literal apostrophe.
- */
+
 object JalaliFormatter {
     fun format(date: JalaliDate, pattern: String, persianDigits: Boolean = false): String {
         fun num(value: Int, width: Int = 1): String {

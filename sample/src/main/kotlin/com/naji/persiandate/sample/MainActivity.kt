@@ -5,6 +5,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -70,12 +71,16 @@ private fun SampleApp() {
 @Composable
 private fun Demo(dark: Boolean, onDarkChange: (Boolean) -> Unit) {
     var showSingle by remember { mutableStateOf(false) }
-    var showRange by remember { mutableStateOf(false) }
+    var showRange by rememberSaveable { mutableStateOf(false) }
     var showBounded by remember { mutableStateOf(false) }
     var persianDigits by remember { mutableStateOf(true) }
     var dualCalendar by remember { mutableStateOf(false) }
     var picked by remember { mutableStateOf<JalaliDate?>(null) }
     var range by remember { mutableStateOf<JalaliRange?>(null) }
+    val rangeState = rememberPersianDateRangePickerState(
+        initialStartDate = range?.start,
+        initialEndDate = range?.end,
+    )
 
     val today = remember { JalaliDate.today() }
     val config = PersianDatePickerConfig(
@@ -113,13 +118,23 @@ private fun Demo(dark: Boolean, onDarkChange: (Boolean) -> Unit) {
         OutlinedButton(onClick = { showBounded = true }, Modifier.fillMaxWidth()) {
             Text("فقط ۳۰ روز آینده، بدون جمعه‌ها")
         }
+        OutlinedButton(
+            onClick = {
+                rangeState.clear()
+                range = null
+            },
+            modifier = Modifier.fillMaxWidth(),
+            enabled = range != null || rangeState.startDate != null,
+        ) {
+            Text("پاک کردن بازه")
+        }
 
         Card(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text("تاریخ انتخاب‌شده: " + (picked?.format("EEEE d MMMM yyyy", persianDigits) ?: "—"))
                 Text("میلادی: " + (picked?.toGregorian()?.toString() ?: "—"))
-                Text("بازه: " + (range?.format("d MMMM yyyy", persianDigits) ?: "—"))
-                Text("تعداد روز: " + (range?.lengthInDays?.toString() ?: "—"))
+                Text("بازه: " + (rangeState.selectedRange?.format("d MMMM yyyy", persianDigits) ?: "—"))
+                Text("تعداد روز: " + (rangeState.selectedRange?.lengthInDays?.toString() ?: "—"))
             }
         }
 
@@ -135,7 +150,11 @@ private fun Demo(dark: Boolean, onDarkChange: (Boolean) -> Unit) {
     if (showSingle) {
         PersianDatePickerDialog(
             onDismissRequest = { showSingle = false },
-            onConfirm = { picked = it; showSingle = false },
+            onConfirm = {
+                picked = it
+                range = null
+                showSingle = false
+            },
             state = rememberPersianDatePickerState(initialSelectedDate = picked),
             config = config,
         )
@@ -143,11 +162,12 @@ private fun Demo(dark: Boolean, onDarkChange: (Boolean) -> Unit) {
     if (showRange) {
         PersianDateRangePickerDialog(
             onDismissRequest = { showRange = false },
-            onConfirm = { range = it; showRange = false },
-            state = rememberPersianDateRangePickerState(
-                initialStartDate = range?.start,
-                initialEndDate = range?.end,
-            ),
+            onConfirm = {
+                range = it
+                picked = null
+                showRange = false
+            },
+            state = rangeState,
             config = config,
         )
     }

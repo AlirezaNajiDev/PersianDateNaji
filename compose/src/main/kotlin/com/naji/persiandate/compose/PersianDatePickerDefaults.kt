@@ -10,7 +10,6 @@ import com.naji.persiandate.core.HolidayProvider
 import com.naji.persiandate.core.IranSolarHolidays
 import com.naji.persiandate.core.JalaliDate
 
-/** All user-visible texts. Override to translate or rephrase. */
 @Immutable
 data class PersianDatePickerStrings(
     val selectDate: String = "انتخاب تاریخ",
@@ -33,36 +32,23 @@ data class PersianDatePickerStrings(
     val presetLastMonth: String = "ماه قبل",
 )
 
-/** Behaviour switches shared by all pickers. */
 @Immutable
 data class PersianDatePickerConfig(
-    /** Show ۱۲۳ instead of 123. */
     val persianDigits: Boolean = true,
-    /** Colour official holidays from [holidayProvider]. */
     val showHolidays: Boolean = true,
     val holidayProvider: HolidayProvider = IranSolarHolidays,
-    /** Colour Fridays like holidays. */
     val highlightFridays: Boolean = true,
     val showTodayButton: Boolean = true,
-    /** Swipe left/right on the calendar to change month. */
     val enableSwipe: Boolean = true,
-    /** Show the gradient header with the selected date. */
     val showHeader: Boolean = true,
-    /** Also show the Gregorian equivalent under the headline. */
     val showGregorianHint: Boolean = false,
-    /** Lay the picker out right-to-left (recommended for Persian). */
     val rightToLeft: Boolean = true,
-    /** Small Gregorian day number under every Jalali day (dual calendar). */
     val showGregorianDays: Boolean = false,
-    /** Dates that get a small dot (events, deadlines, bookings...). */
     val markedDates: Set<JalaliDate> = emptySet(),
-    /** Light haptic tick when a day is tapped. */
     val hapticFeedback: Boolean = true,
-    /** Quick-select chips (today, last 7 days, this month...) above the range calendar. */
     val showRangePresets: Boolean = true,
 )
 
-/** Every colour used by the pickers. Build with [PersianDatePickerDefaults.colors]. */
 @Immutable
 class PersianDatePickerColors(
     val container: Color,
@@ -85,7 +71,6 @@ class PersianDatePickerColors(
 object PersianDatePickerDefaults {
     val DialogShape = RoundedCornerShape(28.dp)
 
-    /** Colours derived from the current [MaterialTheme], so light/dark and dynamic colour just work. */
     @Composable
     fun colors(
         container: Color = MaterialTheme.colorScheme.surfaceContainerHigh,

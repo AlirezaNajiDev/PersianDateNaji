@@ -29,12 +29,6 @@ publishing {
         create<MavenPublication>("release") {
             artifactId = "persiandate-core"
             from(components["java"])
-
-            pom {
-                name.set("PersianDateNaji Core")
-                description.set("Persian calendar and date utilities for Kotlin")
-                url.set("https://github.com/AlirezaNajiDev/PersianDateNaji")
-            }
         }
     }
 }

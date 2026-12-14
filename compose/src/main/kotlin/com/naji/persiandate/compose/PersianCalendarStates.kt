@@ -15,10 +15,7 @@ import com.naji.persiandate.core.JalaliRange
 
 private const val NONE = Int.MIN_VALUE
 
-/**
- * Navigation + bounds shared by the single and range pickers.
- * [minDate]/[maxDate] are inclusive; [isDateEnabled] can disable any other date (e.g. all Fridays).
- */
+
 @Stable
 abstract class PersianCalendarState internal constructor(
     initialDisplayed: JalaliDate,
@@ -29,7 +26,6 @@ abstract class PersianCalendarState internal constructor(
 ) {
     val today: JalaliDate = JalaliDate.today()
 
-    /** Years offered in the year chooser and reachable by navigation. */
     val yearRange: IntRange = run {
         val lo = (yearRangeOverride?.first ?: minDate?.year ?: (today.year - 100)).coerceAtLeast(JalaliCalendar.MIN_YEAR)
         val hi = (yearRangeOverride?.last ?: maxDate?.year ?: (today.year + 30)).coerceAtMost(JalaliCalendar.MAX_YEAR)
@@ -48,10 +44,8 @@ abstract class PersianCalendarState internal constructor(
     var displayedMonth: Int by mutableIntStateOf(1)
         private set
 
-    /** True while the year chooser grid is open. */
     var showYearPicker: Boolean by mutableStateOf(false)
 
-    /** True while the 12-month chooser is open (it opens after a year is picked). */
     var showMonthPicker: Boolean by mutableStateOf(false)
 
     init {
@@ -61,11 +55,10 @@ abstract class PersianCalendarState internal constructor(
     val canGoPrevious: Boolean get() = monthKey(displayedYear, displayedMonth) > minMonthKey
     val canGoNext: Boolean get() = monthKey(displayedYear, displayedMonth) < maxMonthKey
 
-    /** Whether the user may pick [date]. */
+
     fun isSelectable(date: JalaliDate): Boolean =
         (minDate == null || date >= minDate) && (maxDate == null || date <= maxDate) && isDateEnabled(date)
 
-    /** Shows the given month, clamped to the allowed bounds. */
     fun showMonth(year: Int, month: Int) {
         val k = monthKey(year, month).coerceIn(minMonthKey, maxMonthKey)
         displayedYear = Math.floorDiv(k, 12)
@@ -86,7 +79,6 @@ abstract class PersianCalendarState internal constructor(
         showMonthPicker = true
     }
 
-    /** Whether [month] of [year] lies inside the allowed bounds. */
     fun isMonthAvailable(year: Int, month: Int): Boolean = monthKey(year, month) in minMonthKey..maxMonthKey
 
     fun selectMonth(month: Int) {
@@ -94,7 +86,6 @@ abstract class PersianCalendarState internal constructor(
         showMonthPicker = false
     }
 
-    /** Jumps to today's month. Subclasses may also select today. */
     open fun goToToday() {
         showYearPicker = false
         showMonthPicker = false
@@ -106,7 +97,6 @@ abstract class PersianCalendarState internal constructor(
     private fun monthKey(year: Int, month: Int): Int = year * 12 + (month - 1)
 }
 
-/** State of [PersianDatePicker] / [PersianDatePickerDialog]. */
 @Stable
 class PersianDatePickerState(
     initialSelectedDate: JalaliDate? = null,
@@ -123,7 +113,6 @@ class PersianDatePickerState(
         if (isSelectable(date)) selectedDate = date
     }
 
-    /** Selects today when allowed, and navigates there. */
     override fun goToToday() {
         super.goToToday()
         if (isSelectable(today)) selectedDate = today
@@ -153,13 +142,7 @@ class PersianDatePickerState(
     }
 }
 
-/**
- * State of [PersianDateRangePicker] / [PersianDateRangePickerDialog].
- * Tap once for the start, again for the end. Tapping an earlier day moves the start;
- * tapping after a complete range begins a new one.
- *
- * @param maxRangeDays optional cap on the range length (counting both ends).
- */
+
 @Stable
 class PersianDateRangePickerState(
     initialStartDate: JalaliDate? = null,
@@ -177,7 +160,6 @@ class PersianDateRangePickerState(
     var endDate: JalaliDate? by mutableStateOf(initialEndDate)
         private set
 
-    /** The completed range, or `null` while only the start is chosen. */
     val selectedRange: JalaliRange?
         get() {
             val s = startDate
@@ -190,13 +172,11 @@ class PersianDateRangePickerState(
         endDate = null
     }
 
-    /** True when [range] overlaps the allowed bounds and respects [maxRangeDays]. */
     fun isRangeAllowed(range: JalaliRange): Boolean =
         (minDate == null || range.end >= minDate) &&
             (maxDate == null || range.start <= maxDate) &&
             (maxRangeDays == null || range.lengthInDays <= maxRangeDays)
 
-    /** Selects [range] (clamped to minDate/maxDate) and shows its first month. Returns false if not allowed. */
     fun setRange(range: JalaliRange): Boolean {
         if (!isRangeAllowed(range)) return false
         val s = maxOf(range.start, minDate ?: range.start)

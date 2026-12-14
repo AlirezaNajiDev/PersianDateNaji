@@ -1,10 +1,9 @@
 package com.naji.persiandate.compose
-
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.SizeTransform
-import androidx.compose.runtime.getValue
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.runtime.getValue
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
@@ -70,14 +69,10 @@ import com.naji.persiandate.core.PersianDayOfWeek
 import com.naji.persiandate.core.PersianMonths
 import com.naji.persiandate.core.toLocalizedDigits
 
-/** How a single day should be drawn. Computed by the single / range pickers. */
 internal class DayMarks(
     val selected: Boolean = false,
-    /** Strictly inside a range. */
     val inBand: Boolean = false,
-    /** The band continues towards later dates (the left in RTL). */
     val bandToLater: Boolean = false,
-    /** The band continues towards earlier dates (the right in RTL). */
     val bandToEarlier: Boolean = false,
 )
 
@@ -111,7 +106,6 @@ private fun Chevron(direction: ChevronDirection, color: Color, modifier: Modifie
     }
 }
 
-/** The arrow used between the two ends of a range in the header. */
 @Composable
 internal fun RangeArrow(color: Color) = Chevron(ChevronDirection.Left, color, Modifier.size(28.dp))
 
@@ -150,7 +144,6 @@ private fun MonthNavigator(
             .padding(horizontal = 8.dp, vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        // First child sits at the start edge: in RTL that is the right side = earlier months.
         NavButton(
             ChevronDirection.Right,
             enabled = !chooserOpen && state.canGoPrevious,
@@ -223,8 +216,8 @@ private fun DrawScope.drawRangeBand(marks: DayMarks, col: Int, color: Color, ins
     val laterEdge = if (layoutDirection == LayoutDirection.Rtl) 0f else w
     val earlierEdge = w - laterEdge
     val center = w / 2f
-    val capLater = marks.bandToLater && col == 6      // Friday: last column of the week
-    val capEarlier = marks.bandToEarlier && col == 0  // Saturday: first column of the week
+    val capLater = marks.bandToLater && col == 6
+    val capEarlier = marks.bandToEarlier && col == 0
     val from = if (marks.bandToEarlier && !capEarlier) earlierEdge else center
     val to = if (marks.bandToLater && !capLater) laterEdge else center
     val bandHeight = h - 2 * inset
@@ -262,7 +255,7 @@ private fun DayCell(
         else -> colors.dayContent
     }
     val description = date.format("EEEE d MMMM yyyy", config.persianDigits) +
-        (if (holidayName != null) "، $holidayName" else "")
+            (if (holidayName != null) "، $holidayName" else "")
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -446,10 +439,7 @@ private fun MonthChooser(state: PersianCalendarState, colors: PersianDatePickerC
     }
 }
 
-/**
- * Month navigator + weekday header + animated month grid (or the year chooser).
- * The body height is fixed (7 cells tall) so the dialog never jumps between 5- and 6-week months.
- */
+
 @Composable
 internal fun CalendarPanel(
     state: PersianCalendarState,
@@ -468,7 +458,7 @@ internal fun CalendarPanel(
     Column(modifier.fillMaxWidth().padding(horizontal = 8.dp)) {
         MonthNavigator(state, config, colors, strings)
         BoxWithConstraints(Modifier.fillMaxWidth()) {
-            val cell = maxWidth / 7
+            val cell = this.maxWidth / 7
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -508,8 +498,8 @@ internal fun CalendarPanel(
                                     // RTL: later months live on the left, so "forward" slides in from the left.
                                     val sign = if (targetState > initialState) -1 else 1
                                     (slideInHorizontally(tween(280)) { it * sign } + fadeIn(tween(220))) togetherWith
-                                        (slideOutHorizontally(tween(280)) { -it * sign } + fadeOut(tween(140))) using
-                                        SizeTransform(clip = false)
+                                            (slideOutHorizontally(tween(280)) { -it * sign } + fadeOut(tween(140))) using
+                                            SizeTransform(clip = false)
                                 },
                                 label = "month",
                             ) { key ->

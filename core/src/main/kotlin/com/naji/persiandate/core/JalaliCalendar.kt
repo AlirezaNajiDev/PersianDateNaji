@@ -1,17 +1,8 @@
 package com.naji.persiandate.core
 
-/**
- * Low-level Jalali (Solar Hijri) <-> Gregorian arithmetic.
- *
- * Uses the well-known break-table algorithm (the same family as `jalaali-js`),
- * which is exact for years -61..3177 and agrees with the official Iranian calendar
- * for all practical years. Everything is pure integer math: no java.time, no allocation hot-paths.
- */
 object JalaliCalendar {
-    /** Smallest year accepted by [JalaliDate]. */
     const val MIN_YEAR: Int = 1
 
-    /** Largest year accepted by [JalaliDate]. */
     const val MAX_YEAR: Int = 3000
 
     private val BREAKS = intArrayOf(
@@ -46,10 +37,8 @@ object JalaliCalendar {
         return Cal(leap, gy, march)
     }
 
-    /** True when [year] has 366 days (Esfand has 30 days). */
     fun isLeapYear(year: Int): Boolean = jalCal(year).leap == 0
 
-    /** Number of days in [month] (1..12) of [year]. */
     fun monthLength(year: Int, month: Int): Int {
         require(month in 1..12) { "Month must be in 1..12 but was $month" }
         return when {
@@ -59,13 +48,11 @@ object JalaliCalendar {
         }
     }
 
-    /** Julian Day Number of a Jalali date (no validation of [day]). */
     fun jalaliToJdn(year: Int, month: Int, day: Int): Int {
         val r = jalCal(year)
         return gregorianToJdn(r.gy, 3, r.march) + (month - 1) * 31 - (month / 7) * (month - 7) + day - 1
     }
 
-    /** Converts a Julian Day Number to `[year, month, day]` in the Jalali calendar. */
     fun jdnToJalali(jdn: Int): IntArray {
         val gy = jdnToGregorian(jdn).year
         var jy = gy - 621
@@ -85,7 +72,6 @@ object JalaliCalendar {
         return intArrayOf(jy, 7 + k / 30, k % 30 + 1)
     }
 
-    /** Julian Day Number of a Gregorian date. */
     fun gregorianToJdn(year: Int, month: Int, day: Int): Int {
         var d = ((year + (month - 8) / 6 + 100100) * 1461) / 4 +
             (153 * ((month + 9) % 12) + 2) / 5 + day - 34840408
@@ -93,7 +79,6 @@ object JalaliCalendar {
         return d
     }
 
-    /** Converts a Julian Day Number to a Gregorian date. */
     fun jdnToGregorian(jdn: Int): GregorianDate {
         var j = 4 * jdn + 139361631
         j += (((4 * jdn + 183187720) / 146097) * 3 / 4) * 4 - 3908
@@ -104,6 +89,5 @@ object JalaliCalendar {
         return GregorianDate(gy, gm, gd)
     }
 
-    /** Julian Day Number of 1970-01-01. */
     internal const val EPOCH_JDN: Int = 2440588
 }
