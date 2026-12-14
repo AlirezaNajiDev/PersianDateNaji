@@ -138,6 +138,10 @@ private fun MonthNavigator(
 ) {
     val chooserOpen = state.showYearPicker || state.showMonthPicker
     val rotation by animateFloatAsState(if (chooserOpen) 180f else 0f, tween(220), label = "yearArrow")
+
+    val previousDirection = if (config.isRightToLeft) ChevronDirection.Right else ChevronDirection.Left
+    val nextDirection = if (config.isRightToLeft) ChevronDirection.Left else ChevronDirection.Right
+
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -145,7 +149,7 @@ private fun MonthNavigator(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         NavButton(
-            ChevronDirection.Right,
+            previousDirection,
             enabled = !chooserOpen && state.canGoPrevious,
             description = strings.previousMonth,
             colors = colors,
@@ -173,7 +177,7 @@ private fun MonthNavigator(
                     val y = Math.floorDiv(key - 1, 12)
                     val m = Math.floorMod(key - 1, 12) + 1
                     Text(
-                        text = PersianMonths.name(m) + " " + y.toLocalizedDigits(config.persianDigits),
+                        text = (if (config.language == com.naji.persiandate.core.JalaliDateLanguage.Persian) PersianMonths.name(m) else PersianMonths.englishName(m)) + " " + y.toLocalizedDigits(config.usePersianDigits),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.SemiBold,
                         color = colors.title,
@@ -183,7 +187,7 @@ private fun MonthNavigator(
             }
         }
         NavButton(
-            ChevronDirection.Left,
+            nextDirection,
             enabled = !chooserOpen && state.canGoNext,
             description = strings.nextMonth,
             colors = colors,
@@ -191,14 +195,13 @@ private fun MonthNavigator(
         )
     }
 }
-
 @Composable
 private fun WeekdayHeader(config: PersianDatePickerConfig, colors: PersianDatePickerColors) {
     Row(Modifier.fillMaxWidth().aspectRatio(7f)) {
         PersianDayOfWeek.entries.forEach { dow ->
             Box(Modifier.weight(1f).fillMaxSize(), contentAlignment = Alignment.Center) {
                 Text(
-                    text = dow.shortName,
+                    text = if (config.language == com.naji.persiandate.core.JalaliDateLanguage.Persian) dow.shortName else dow.englishShortName,
                     style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.SemiBold,
                     color = if (config.highlightFridays && dow.isWeekend) colors.holiday else colors.weekdayLabel,
@@ -254,8 +257,14 @@ private fun DayCell(
         marks.inBand -> colors.rangeBandContent
         else -> colors.dayContent
     }
-    val description = date.format("EEEE d MMMM yyyy", config.persianDigits) +
-            (if (holidayName != null) "، $holidayName" else "")
+    val description = date.format(
+        "EEEE d MMMM yyyy",
+        config.usePersianDigits,
+        config.language,
+    ) + (if (holidayName != null) {
+        if (config.language == com.naji.persiandate.core.JalaliDateLanguage.Persian) "، $holidayName"
+        else ", $holidayName"
+    } else "")
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -279,14 +288,14 @@ private fun DayCell(
             verticalArrangement = Arrangement.Center,
         ) {
             Text(
-                text = date.day.toLocalizedDigits(config.persianDigits),
+                text = date.day.toLocalizedDigits(config.usePersianDigits),
                 style = MaterialTheme.typography.bodyMedium,
                 fontWeight = if (marks.selected || isToday) FontWeight.Bold else FontWeight.Normal,
                 color = textColor,
             )
             if (gregorianDay != null) {
                 Text(
-                    text = gregorianDay.toString(),
+                    text = gregorianDay.toLocalizedDigits(config.usePersianDigits),
                     fontSize = 9.sp,
                     lineHeight = 10.sp,
                     color = textColor.copy(alpha = 0.6f),
@@ -386,7 +395,7 @@ private fun YearGrid(
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
-                    text = year.toLocalizedDigits(config.persianDigits),
+                    text = year.toLocalizedDigits(config.usePersianDigits),
                     style = MaterialTheme.typography.bodyLarge,
                     fontWeight = if (isSelected || isCurrent) FontWeight.Bold else FontWeight.Normal,
                     color = if (isSelected) colors.selectedContent else colors.dayContent,
@@ -397,7 +406,7 @@ private fun YearGrid(
 }
 
 @Composable
-private fun MonthChooser(state: PersianCalendarState, colors: PersianDatePickerColors) {
+private fun MonthChooser(state: PersianCalendarState, config: PersianDatePickerConfig, colors: PersianDatePickerColors) {
     val year = state.displayedYear
     LazyVerticalGrid(
         columns = GridCells.Fixed(3),
@@ -425,7 +434,7 @@ private fun MonthChooser(state: PersianCalendarState, colors: PersianDatePickerC
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
-                    text = PersianMonths.name(month),
+                    text = if (config.language == com.naji.persiandate.core.JalaliDateLanguage.Persian) PersianMonths.name(month) else PersianMonths.englishName(month),
                     style = MaterialTheme.typography.bodyLarge,
                     fontWeight = if (isSelected || isCurrent) FontWeight.Bold else FontWeight.Normal,
                     color = when {
@@ -471,9 +480,13 @@ internal fun CalendarPanel(
                             onDragStart = { total = 0f },
                             onDragEnd = {
                                 if (mode == PanelMode.Days) {
-                                    // RTL book metaphor: dragging to the right turns to the NEXT month.
-                                    if (total > thresholdPx) state.nextMonth()
-                                    else if (total < -thresholdPx) state.previousMonth()
+                                    if (config.isRightToLeft) {
+                                        if (total > thresholdPx) state.nextMonth()
+                                        else if (total < -thresholdPx) state.previousMonth()
+                                    } else {
+                                        if (total < -thresholdPx) state.nextMonth()
+                                        else if (total > thresholdPx) state.previousMonth()
+                                    }
                                 }
                             },
                             onHorizontalDrag = { _, dx -> total += dx },
@@ -488,7 +501,7 @@ internal fun CalendarPanel(
                     if (currentMode == PanelMode.Years) {
                         YearGrid(state, config, colors)
                     } else if (currentMode == PanelMode.Months) {
-                        MonthChooser(state, colors)
+                        MonthChooser(state, config, colors)
                     } else {
                         Column(Modifier.fillMaxSize()) {
                             WeekdayHeader(config, colors)
@@ -496,7 +509,7 @@ internal fun CalendarPanel(
                                 targetState = state.displayedYear * 12 + (state.displayedMonth - 1),
                                 transitionSpec = {
                                     // RTL: later months live on the left, so "forward" slides in from the left.
-                                    val sign = if (targetState > initialState) -1 else 1
+                                    val sign = if (targetState > initialState) { if (config.isRightToLeft) -1 else 1 } else { if (config.isRightToLeft) 1 else -1 }
                                     (slideInHorizontally(tween(280)) { it * sign } + fadeIn(tween(220))) togetherWith
                                             (slideOutHorizontally(tween(280)) { -it * sign } + fadeOut(tween(140))) using
                                             SizeTransform(clip = false)

@@ -53,10 +53,10 @@ private fun RtlScope(
     config: PersianDatePickerConfig,
     content: @Composable () -> Unit,
 ) {
-    val direction = if (config.rightToLeft) {
+    val direction = if (config.isRightToLeft) {
         LayoutDirection.Rtl
     } else {
-        LocalLayoutDirection.current
+        LayoutDirection.Ltr
     }
 
     CompositionLocalProvider(
@@ -225,7 +225,7 @@ fun PersianDatePicker(
     state: PersianDatePickerState,
     modifier: Modifier = Modifier,
     config: PersianDatePickerConfig = PersianDatePickerConfig(),
-    strings: PersianDatePickerStrings = PersianDatePickerStrings(),
+    strings: PersianDatePickerStrings = PersianDatePickerDefaults.strings(config.language),
     colors: PersianDatePickerColors = PersianDatePickerDefaults.colors(),
 ) {
     RtlScope(config) {
@@ -237,7 +237,8 @@ fun PersianDatePicker(
                     HeadlineText(
                         text = selected?.format(
                             "EEEE d MMMM",
-                            config.persianDigits,
+                            config.usePersianDigits,
+                            config.language,
                         ) ?: strings.noSelection,
                         colors = colors,
                     )
@@ -245,7 +246,7 @@ fun PersianDatePicker(
                     HeaderCaption(
                         text = selected?.let {
                             val parts = mutableListOf(
-                                it.year.toLocalizedDigits(config.persianDigits)
+                                it.year.toLocalizedDigits(config.usePersianDigits)
                             )
 
                             if (config.showGregorianHint) {
@@ -291,7 +292,7 @@ fun PersianDatePickerDialog(
     modifier: Modifier = Modifier,
     state: PersianDatePickerState = rememberPersianDatePickerState(),
     config: PersianDatePickerConfig = PersianDatePickerConfig(),
-    strings: PersianDatePickerStrings = PersianDatePickerStrings(),
+    strings: PersianDatePickerStrings = PersianDatePickerDefaults.strings(config.language),
     colors: PersianDatePickerColors = PersianDatePickerDefaults.colors(),
     properties: DialogProperties = DefaultDialogProperties,
 ) {
@@ -443,7 +444,7 @@ fun PersianDateRangePicker(
     state: PersianDateRangePickerState,
     modifier: Modifier = Modifier,
     config: PersianDatePickerConfig = PersianDatePickerConfig(),
-    strings: PersianDatePickerStrings = PersianDatePickerStrings(),
+    strings: PersianDatePickerStrings = PersianDatePickerDefaults.strings(config.language),
     colors: PersianDatePickerColors = PersianDatePickerDefaults.colors(),
 ) {
     RtlScope(config) {
@@ -454,12 +455,14 @@ fun PersianDateRangePicker(
 
                 val startText = start?.format(
                     "d MMMM",
-                    config.persianDigits,
+                    config.usePersianDigits,
+                    config.language,
                 ) ?: strings.rangeStart
 
                 val endText = end?.format(
                     "d MMMM",
-                    config.persianDigits,
+                    config.usePersianDigits,
+                    config.language,
                 ) ?: strings.rangeEnd
 
                 GradientHeader(strings.selectRange, colors) {
@@ -509,7 +512,7 @@ fun PersianDateRangePicker(
                                 Locale.ROOT,
                                 strings.daysFormat,
                                 it.lengthInDays.toLocalizedDigits(
-                                    config.persianDigits
+                                    config.usePersianDigits
                                 ),
                             )
                         },
@@ -544,7 +547,7 @@ fun PersianDateRangePickerDialog(
     modifier: Modifier = Modifier,
     state: PersianDateRangePickerState = rememberPersianDateRangePickerState(),
     config: PersianDatePickerConfig = PersianDatePickerConfig(),
-    strings: PersianDatePickerStrings = PersianDatePickerStrings(),
+    strings: PersianDatePickerStrings = PersianDatePickerDefaults.strings(config.language),
     colors: PersianDatePickerColors = PersianDatePickerDefaults.colors(),
     properties: DialogProperties = DefaultDialogProperties,
 ) {

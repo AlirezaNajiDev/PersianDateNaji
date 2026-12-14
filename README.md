@@ -577,16 +577,16 @@ You can use a simple dialog without manually managing picker state, or use the i
 ## Screenshots
 
 ### Light Mode
-![PersianDateNaji Light Mode](screenshots/persian-light.png)
+![PersianDateNaji Light Mode](screenshots/english-light.png)
 
 ### Single Date Picker
-![Persian Date Picker](screenshots/persian-picker.png)
+![Persian Date Picker](screenshots/english-picker.png)
 
 ### Date Range Picker
-![Persian Date Range Picker](screenshots/persian-range.png)
+![Persian Date Range Picker](screenshots/english-range.png)
 
 ### Dark Mode
-![PersianDateNaji Dark Mode](screenshots/persian-dark.png)
+![PersianDateNaji Dark Mode](screenshots/english-dark.png)
 
 
 ## Installation

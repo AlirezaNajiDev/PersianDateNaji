@@ -61,8 +61,11 @@ data class JalaliDate(val year: Int, val month: Int, val day: Int) : Comparable<
     override fun compareTo(other: JalaliDate): Int =
         compareValuesBy(this, other, JalaliDate::year, JalaliDate::month, JalaliDate::day)
 
-    fun format(pattern: String = "yyyy/MM/dd", persianDigits: Boolean = false): String =
-        JalaliFormatter.format(this, pattern, persianDigits)
+    fun format(
+        pattern: String = "yyyy/MM/dd",
+        persianDigits: Boolean = false,
+        language: JalaliDateLanguage = JalaliDateLanguage.Persian,
+    ): String = JalaliFormatter.format(this, pattern, persianDigits, language)
 
     override fun toString(): String = format()
 

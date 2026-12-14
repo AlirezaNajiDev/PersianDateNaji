@@ -9,6 +9,7 @@ import androidx.compose.ui.unit.dp
 import com.naji.persiandate.core.HolidayProvider
 import com.naji.persiandate.core.IranSolarHolidays
 import com.naji.persiandate.core.JalaliDate
+import com.naji.persiandate.core.JalaliDateLanguage
 
 @Immutable
 data class PersianDatePickerStrings(
@@ -34,7 +35,8 @@ data class PersianDatePickerStrings(
 
 @Immutable
 data class PersianDatePickerConfig(
-    val persianDigits: Boolean = true,
+    val language: JalaliDateLanguage = JalaliDateLanguage.Persian,
+    val persianDigits: Boolean? = null,
     val showHolidays: Boolean = true,
     val holidayProvider: HolidayProvider = IranSolarHolidays,
     val highlightFridays: Boolean = true,
@@ -42,12 +44,18 @@ data class PersianDatePickerConfig(
     val enableSwipe: Boolean = true,
     val showHeader: Boolean = true,
     val showGregorianHint: Boolean = false,
-    val rightToLeft: Boolean = true,
+    val rightToLeft: Boolean? = null,
     val showGregorianDays: Boolean = false,
     val markedDates: Set<JalaliDate> = emptySet(),
     val hapticFeedback: Boolean = true,
     val showRangePresets: Boolean = true,
-)
+) {
+    val usePersianDigits: Boolean
+        get() = persianDigits ?: (language == JalaliDateLanguage.Persian)
+
+    val isRightToLeft: Boolean
+        get() = rightToLeft ?: (language == JalaliDateLanguage.Persian)
+}
 
 @Immutable
 class PersianDatePickerColors(
@@ -70,6 +78,30 @@ class PersianDatePickerColors(
 
 object PersianDatePickerDefaults {
     val DialogShape = RoundedCornerShape(28.dp)
+
+    fun strings(language: JalaliDateLanguage): PersianDatePickerStrings =
+        when (language) {
+            JalaliDateLanguage.Persian -> PersianDatePickerStrings()
+            JalaliDateLanguage.English -> PersianDatePickerStrings(
+                selectDate = "Select date",
+                selectRange = "Select date range",
+                noSelection = "Choose a date",
+                rangeStart = "Start",
+                rangeEnd = "End",
+                confirm = "Confirm",
+                cancel = "Cancel",
+                today = "Today",
+                previousMonth = "Previous month",
+                nextMonth = "Next month",
+                selectYear = "Select year",
+                daysFormat = "%s days",
+                presetToday = "Today",
+                presetLast7Days = "Last 7 days",
+                presetLast30Days = "Last 30 days",
+                presetThisMonth = "This month",
+                presetLastMonth = "Last month",
+            )
+        }
 
     @Composable
     fun colors(

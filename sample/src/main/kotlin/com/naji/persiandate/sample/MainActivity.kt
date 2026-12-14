@@ -40,7 +40,9 @@ import com.naji.persiandate.compose.PersianDateRangePickerDialog
 import com.naji.persiandate.compose.rememberPersianDatePickerState
 import com.naji.persiandate.compose.rememberPersianDateRangePickerState
 import com.naji.persiandate.core.JalaliDate
+import com.naji.persiandate.core.JalaliDateLanguage
 import com.naji.persiandate.core.JalaliRange
+import com.naji.persiandate.core.toLocalizedDigits
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -74,6 +76,7 @@ private fun Demo(dark: Boolean, onDarkChange: (Boolean) -> Unit) {
     var showRange by rememberSaveable { mutableStateOf(false) }
     var showBounded by remember { mutableStateOf(false) }
     var persianDigits by remember { mutableStateOf(true) }
+    var english by remember { mutableStateOf(false) }
     var dualCalendar by remember { mutableStateOf(false) }
     var picked by remember { mutableStateOf<JalaliDate?>(null) }
     var range by remember { mutableStateOf<JalaliRange?>(null) }
@@ -84,6 +87,7 @@ private fun Demo(dark: Boolean, onDarkChange: (Boolean) -> Unit) {
 
     val today = remember { JalaliDate.today() }
     val config = PersianDatePickerConfig(
+        language = if (english) JalaliDateLanguage.English else JalaliDateLanguage.Persian,
         persianDigits = persianDigits,
         showGregorianHint = true,
         showGregorianDays = dualCalendar,
@@ -103,6 +107,11 @@ private fun Demo(dark: Boolean, onDarkChange: (Boolean) -> Unit) {
             Text("حالت تاریک", Modifier.weight(1f))
             Switch(checked = dark, onCheckedChange = onDarkChange)
         }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text("زبان انگلیسی", Modifier.weight(1f))
+            Switch(checked = english, onCheckedChange = { english = it })
+        }
+
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text("ارقام فارسی", Modifier.weight(1f))
             Switch(checked = persianDigits, onCheckedChange = { persianDigits = it })
@@ -131,10 +140,10 @@ private fun Demo(dark: Boolean, onDarkChange: (Boolean) -> Unit) {
 
         Card(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text("تاریخ انتخاب‌شده: " + (picked?.format("EEEE d MMMM yyyy", persianDigits) ?: "—"))
+                Text("تاریخ انتخاب‌شده: " + (picked?.format("EEEE d MMMM yyyy", persianDigits, config.language) ?: "—"))
                 Text("میلادی: " + (picked?.toGregorian()?.toString() ?: "—"))
-                Text("بازه: " + (rangeState.selectedRange?.format("d MMMM yyyy", persianDigits) ?: "—"))
-                Text("تعداد روز: " + (rangeState.selectedRange?.lengthInDays?.toString() ?: "—"))
+                Text("بازه: " + (rangeState.selectedRange?.format("d MMMM yyyy", persianDigits, language = config.language) ?: "—"))
+                Text("تعداد روز: " + (rangeState.selectedRange?.lengthInDays?.toLocalizedDigits(persianDigits) ?: "—"))
             }
         }
 

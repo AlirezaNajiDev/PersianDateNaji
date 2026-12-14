@@ -1,4 +1,4 @@
-package com.naji.persiandate.core
+﻿package com.naji.persiandate.core
 
 enum class PersianDayOfWeek(val fullName: String, val shortName: String) {
     SATURDAY("شنبه", "ش"),
@@ -13,6 +13,28 @@ enum class PersianDayOfWeek(val fullName: String, val shortName: String) {
 
     val isWeekend: Boolean get() = this == FRIDAY
 
+    val englishFullName: String
+        get() = when (this) {
+            SATURDAY -> "Saturday"
+            SUNDAY -> "Sunday"
+            MONDAY -> "Monday"
+            TUESDAY -> "Tuesday"
+            WEDNESDAY -> "Wednesday"
+            THURSDAY -> "Thursday"
+            FRIDAY -> "Friday"
+        }
+
+    val englishShortName: String
+        get() = when (this) {
+            SATURDAY -> "Sat"
+            SUNDAY -> "Sun"
+            MONDAY -> "Mon"
+            TUESDAY -> "Tue"
+            WEDNESDAY -> "Wed"
+            THURSDAY -> "Thu"
+            FRIDAY -> "Fri"
+        }
+
     companion object {
         fun fromIndex(index: Int): PersianDayOfWeek = entries[((index % 7) + 7) % 7]
     }
@@ -24,7 +46,15 @@ object PersianMonths {
         "مهر", "آبان", "آذر", "دی", "بهمن", "اسفند",
     )
 
+    val englishNames: List<String> = listOf(
+        "Farvardin", "Ordibehesht", "Khordad", "Tir",
+        "Mordad", "Shahrivar", "Mehr", "Aban",
+        "Azar", "Dey", "Bahman", "Esfand",
+    )
+
     fun name(month: Int): String = names[month - 1]
+
+    fun englishName(month: Int): String = englishNames[month - 1]
 }
 
 object PersianDigits {

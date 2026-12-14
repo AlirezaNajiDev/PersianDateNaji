@@ -109,6 +109,7 @@ class PersianDatePickerState(
 
     var selectedDate: JalaliDate? by mutableStateOf(initialSelectedDate)
 
+
     override fun onDayClick(date: JalaliDate) {
         if (isSelectable(date)) selectedDate = date
     }
@@ -188,6 +189,13 @@ class PersianDateRangePickerState(
         showMonthPicker = false
         showMonth(s.year, s.month)
         return true
+    }
+
+    override fun goToToday() {
+        super.goToToday()
+        if (isSelectable(today)) {
+            setRange(JalaliRange(today, today))
+        }
     }
 
     override fun onDayClick(date: JalaliDate) {

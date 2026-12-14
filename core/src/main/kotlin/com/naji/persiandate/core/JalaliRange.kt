@@ -13,8 +13,15 @@ data class JalaliRange(val start: JalaliDate, val end: JalaliDate) {
 
     fun days(): Sequence<JalaliDate> = generateSequence(start) { if (it < end) it.plusDays(1) else null }
 
-    fun format(pattern: String = "yyyy/MM/dd", persianDigits: Boolean = false, separator: String = " تا "): String =
-        start.format(pattern, persianDigits) + separator + end.format(pattern, persianDigits)
+    fun format(
+        pattern: String = "yyyy/MM/dd",
+        persianDigits: Boolean = false,
+        separator: String = " تا ",
+        language: JalaliDateLanguage = JalaliDateLanguage.Persian,
+    ): String =
+        start.format(pattern, persianDigits, language) +
+            separator +
+            end.format(pattern, persianDigits, language)
 
     override fun toString(): String = "$start..$end"
 
